@@ -1,0 +1,75 @@
+// batchMintBulk.js
+const { ethers } = require("hardhat");
+
+async function main() {
+  const [deployer] = await ethers.getSigners();
+  console.log("Bulk minting with account:", deployer.address);
+  
+  // Contract-Adresse
+  const contractAddress = "0xd1C2E7bb9451468212c5785B2C85cD9C213566A3"; 
+  const TheFroggers = await ethers.getContractAt("TheFroggers", contractAddress);
+  
+  // Aktuelle Total Supply
+  const currentSupply = await TheFroggers.totalSupply();
+  const maxSupply = await TheFroggers.maxSupply();
+  console.log(`Current supply: ${currentSupply} / ${maxSupply}`);
+  
+  // Batch-Größe und Anzahl
+  const batchSize = 500; // Anzahl NFTs pro Batch
+  const targetSupply = 10000; // Ziel-Supply
+  const remainingToMint = targetSupply - Number(currentSupply);
+  
+  if (remainingToMint <= 0) {
+    console.log("Maximum supply already reached!");
+    return;
+  }
+  
+  const batches = Math.ceil(remainingToMint / batchSize);
+  console.log(`Will mint ${remainingToMint} NFTs in ${batches} batches of ${batchSize}`);
+  
+  // Bestätigung anfordern
+  console.log("Press Ctrl+C to cancel or wait 10 seconds to continue...");
+  await new Promise(resolve => setTimeout(resolve, 10000));
+  
+  // Batches minen
+  for (let i = 0; i < batches; i++) {
+    const mintAmount = i === batches - 1 && remainingToMint % batchSize !== 0 
+      ? remainingToMint % batchSize 
+      : batchSize;
+    
+    console.log(`\nBatch ${i+1}/${batches}: Minting ${mintAmount} NFTs...`);
+    
+    try {
+      // Owner Mint verwenden (gas-effizient)
+      const tx = await TheFroggers.ownerMint(deployer.address, mintAmount);
+      console.log(`Transaction sent: ${tx.hash}`);
+      
+      // Auf Bestätigung warten
+      console.log("Waiting for confirmation...");
+      await tx.wait();
+      
+      // Aktualisierte Supply anzeigen
+      const newSupply = await TheFroggers.totalSupply();
+      console.log(`✅ Batch ${i+1} complete! New supply: ${newSupply} / ${maxSupply}`);
+      
+      // Kurze Pause zwischen Batches
+      if (i < batches - 1) {
+        console.log("Waiting 5 seconds before next batch...");
+        await new Promise(resolve => setTimeout(resolve, 5000));
+      }
+    } catch (error) {
+      console.error(`❌ Error in batch ${i+1}:`, error.message);
+      console.log("Stopping batch process. You can restart the script to continue.");
+      break;
+    }
+  }
+  
+  // Abschluss
+  const finalSupply = await TheFroggers.totalSupply();
+  console.log(`\n🎉 Minting complete! Final supply: ${finalSupply} / ${maxSupply}`);
+}
+
+main().catch((error) => {
+  console.error("❌ Bulk mint failed:", error);
+  process.exitCode = 1;
+});

@@ -1,0 +1,53 @@
+// deactivateEarlyBird.js
+const { ethers } = require("hardhat");
+
+async function main() {
+  const [deployer] = await ethers.getSigners();
+  console.log("Deactivating Early Bird with account:", deployer.address);
+  
+  // Contract-Adresse
+  const contractAddress = "0xd1C2E7bb9451468212c5785B2C85cD9C213566A3"; 
+  
+  // Contract instance holen
+  const TheFroggers = await ethers.getContractAt("TheFroggers", contractAddress);
+  
+  // Status vor der Änderung
+  const earlyBirdActiveBefore = await TheFroggers.earlyBirdActive();
+  const totalSupply = await TheFroggers.totalSupply();
+  const earlyBirdSupply = await TheFroggers.earlyBirdSupply();
+  
+  console.log("Current Status:");
+  console.log("- Early Bird Active:", earlyBirdActiveBefore);
+  console.log("- Total Supply:", totalSupply.toString());
+  console.log("- Early Bird Supply:", earlyBirdSupply.toString());
+  
+  // Prüfen Sie, ob genug Early Bird NFTs verkauft wurden
+  if (totalSupply < earlyBirdSupply) {
+    console.log(`⚠️ Warning: Only ${totalSupply} / ${earlyBirdSupply} Early Bird NFTs have been minted.`);
+    console.log("Are you sure you want to proceed? (Ctrl+C to cancel)");
+    // In einer echten Produktion würde hier eine Bestätigung eingebaut werden
+    await new Promise(resolve => setTimeout(resolve, 5000)); // 5 Sekunden Bedenkzeit
+  }
+  
+  // Early Bird deaktivieren
+  console.log("\nDeactivating Early Bird...");
+  const tx = await TheFroggers.setEarlyBirdActive(false);
+  await tx.wait();
+  
+  // Status nach der Änderung prüfen
+  const earlyBirdActiveAfter = await TheFroggers.earlyBirdActive();
+  console.log("\nNew Status:");
+  console.log("- Early Bird Active:", earlyBirdActiveAfter);
+  
+  if (!earlyBirdActiveAfter) {
+    console.log("✅ Early Bird successfully deactivated!");
+    console.log("Regular minting is now active with the second price tier.");
+  } else {
+    console.log("❌ Something went wrong, Early Bird is still active.");
+  }
+}
+
+main().catch((error) => {
+  console.error("❌ Deactivation failed:", error);
+  process.exitCode = 1;
+});

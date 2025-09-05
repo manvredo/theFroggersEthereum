@@ -1,0 +1,50 @@
+// withdrawFunds.js
+const { ethers } = require("hardhat");
+
+async function main() {
+  // 🧍‍♂️ Aktuellen Signer holen
+  const [deployer] = await ethers.getSigners();
+  console.log(`🔐 Verwende Wallet: ${deployer.address}`);
+  
+  // 🏗️ Contract laden
+  const contractAddress = "0xd1C2E7bb9451468212c5785B2C85cD9C213566A3";
+  const contract = await ethers.getContractAt("TheFroggers", contractAddress);
+  
+  // 💰 Contract-Balance prüfen
+  const balance = await ethers.provider.getBalance(contractAddress);
+  console.log(`💰 Contract-Balance: ${ethers.formatEther(balance)} MATIC`);
+  
+  if (balance.isZero()) {
+    console.log("⚠️ Keine Mittel zum Abheben verfügbar");
+    return;
+  }
+  
+  // ✅ Ownership prüfen
+  const owner = await contract.owner();
+  if (owner.toLowerCase() !== deployer.address.toLowerCase()) {
+    throw new Error("🚫 Zugriff verweigert: Du bist nicht der Owner des Contracts.");
+  }
+  
+  // 💸 Funds abziehen
+  console.log("💸 Starte Withdrawal...");
+  const tx = await contract.withdraw();
+  console.log(`📤 Withdrawal TX gesendet: ${tx.hash}`);
+  
+  // ⏳ Auf Bestätigung warten
+  console.log("⏳ Warte auf Bestätigung...");
+  await tx.wait();
+  
+  // 💰 Neue Balance prüfen
+  const newBalance = await ethers.provider.getBalance(contractAddress);
+  console.log(`✅ Mittel erfolgreich übertragen!`);
+  console.log(`💰 Neue Contract-Balance: ${ethers.formatEther(newBalance)} MATIC`);
+  
+  // 💰 Empfänger-Balance anzeigen
+  const ownerBalance = await ethers.provider.getBalance(owner);
+  console.log(`💰 Owner Balance: ${ethers.formatEther(ownerBalance)} MATIC`);
+}
+
+main().catch((error) => {
+  console.error("❌ Fehler beim Withdrawal:", error);
+  process.exitCode = 1;
+});

@@ -1,0 +1,22 @@
+// deploy.js
+const hre = require("hardhat");
+
+async function main() {
+  // 🧪 Hole den Contract-Factory
+  const TheFroggers = await hre.ethers.getContractFactory("TheFroggers");
+  
+  // 🐸 Deploy ohne Parameter (Constructor benötigt keine Parameter mehr)
+  const contract = await TheFroggers.deploy();
+  
+  // ⏳ Warten, bis Deployment abgeschlossen ist
+  await contract.waitForDeployment();
+  
+  // 📍 Contract-Adresse anzeigen
+  console.log(`✅ TheFroggers deployed to: ${contract.target}`);
+  console.log(`🔎 Polygonscan: https://polygonscan.com/address/${contract.target}`);
+}
+
+main().catch((error) => {
+  console.error("❌ Deployment failed:", error);
+  process.exitCode = 1;
+});

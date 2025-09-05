@@ -1,0 +1,39 @@
+// pause.js
+const { ethers } = require("hardhat");
+
+async function main() {
+  const [deployer] = await ethers.getSigners();
+  console.log("Pausing contract with account:", deployer.address);
+  
+  // Contract-Adresse
+  const contractAddress = "0xd1C2E7bb9451468212c5785B2C85cD9C213566A3";
+  
+  // Contract instance holen
+  const TheFroggers = await ethers.getContractAt("TheFroggers", contractAddress);
+  
+  // Aktuellen Zustand prüfen
+  const currentState = await TheFroggers.paused();
+  console.log("Current pause state:", currentState);
+  
+  // Paused-Status setzen (true = pausiert, false = aktiv)
+  const pauseState = true; // Ändern Sie dies auf false, um den Contract zu aktivieren
+  
+  console.log(`Setting contract to ${pauseState ? "paused" : "active"}...`);
+  const tx = await TheFroggers.pause(pauseState);
+  await tx.wait();
+  
+  // Neuen Zustand prüfen
+  const newState = await TheFroggers.paused();
+  console.log("New pause state:", newState);
+  
+  if (newState === pauseState) {
+    console.log(`✅ Contract successfully ${pauseState ? "paused" : "activated"}!`);
+  } else {
+    console.log("❌ Something went wrong, state did not change as expected.");
+  }
+}
+
+main().catch((error) => {
+  console.error("❌ Operation failed:", error);
+  process.exitCode = 1;
+});

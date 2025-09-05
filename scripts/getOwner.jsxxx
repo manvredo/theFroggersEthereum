@@ -1,0 +1,33 @@
+// getOwner.js
+const { ethers } = require("hardhat");
+
+async function main() {
+  // Die Adresse des bereits deployten Vertrags
+  const contractAddress = "0xd1C2E7bb9451468212c5785B2C85cD9C213566A3";
+  
+  // Den Vertrag laden
+  const contract = await ethers.getContractAt("TheFroggers", contractAddress);
+  
+  // owner() ist eine Funktion bei Ownable-Verträgen
+  const owner = await contract.owner();
+  console.log("✅ Besitzer des Vertrags ist:", owner);
+  
+  // Zusätzliche Informationen zum Contract abrufen
+  const totalSupply = await contract.totalSupply();
+  const maxSupply = await contract.maxSupply();
+  const earlyBirdActive = await contract.earlyBirdActive();
+  const earlyBirdSupply = await contract.earlyBirdSupply();
+  const currentPrice = await contract.getCurrentPrice();
+  
+  console.log("\n📊 Contract Informationen:");
+  console.log("  - Total Supply:", totalSupply.toString());
+  console.log("  - Max Supply:", maxSupply.toString());
+  console.log("  - Early Bird Active:", earlyBirdActive);
+  console.log("  - Early Bird Supply:", earlyBirdSupply.toString());
+  console.log("  - Aktueller Preis:", ethers.formatEther(currentPrice), "MATIC");
+}
+
+main().catch((error) => {
+  console.error("❌ Fehler beim Abrufen des Owners:", error.message || error);
+  process.exitCode = 1;
+});

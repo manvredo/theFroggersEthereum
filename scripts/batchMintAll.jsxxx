@@ -1,0 +1,63 @@
+// batchMintAll.js
+const { ethers } = require("hardhat");
+
+async function main() {
+  const [deployer] = await ethers.getSigners();
+  console.log("Batch-Minting aller NFTs in einer Transaktion mit Account:", deployer.address);
+  
+  // Contract-Adresse
+  const contractAddress = "0xd1C2E7bb9451468212c5785B2C85cD9C213566A3"; 
+  const TheFroggers = await ethers.getContractAt("TheFroggers", contractAddress);
+  
+  // Aktuelle Total Supply
+  const currentSupply = await TheFroggers.totalSupply();
+  const maxSupply = await TheFroggers.maxSupply();
+  console.log(`Aktuelle Supply: ${currentSupply} / ${maxSupply}`);
+  
+  // Berechnen der verbleibenden NFTs
+  const remainingToMint = Number(maxSupply) - Number(currentSupply);
+  
+  if (remainingToMint <= 0) {
+    console.log("Maximale Supply bereits erreicht!");
+    return;
+  }
+  
+  console.log(`Werde alle ${remainingToMint} NFTs in einer einzigen Transaktion minten.`);
+  console.log("Drücken Sie Ctrl+C zum Abbrechen oder warten Sie 5 Sekunden zum Fortfahren...");
+  await new Promise(resolve => setTimeout(resolve, 5000));
+  
+  try {
+    // Gas-Limit explizit erhöhen für große Transaktion
+    const options = {
+      gasLimit: 30000000 // Höheres Gas-Limit für große Transaktion
+    };
+    
+    // Owner Mint verwenden für alle verbleibenden NFTs
+    console.log("Sende Transaktion...");
+    const tx = await TheFroggers.ownerMint(deployer.address, remainingToMint, options);
+    console.log(`Transaktion gesendet: ${tx.hash}`);
+    
+    // Auf Bestätigung warten
+    console.log("Warte auf Bestätigung (dies kann einige Minuten dauern)...");
+    await tx.wait();
+    
+    // Aktualisierte Supply anzeigen
+    const newSupply = await TheFroggers.totalSupply();
+    console.log(`✅ Minting abgeschlossen! Neue Supply: ${newSupply} / ${maxSupply}`);
+  } catch (error) {
+    console.error("❌ Fehler beim Minting:", error.message);
+    console.log("\nDie Transaktion war möglicherweise zu groß für das Block-Gas-Limit.");
+    console.log("Versuchen Sie es erneut mit kleineren Batches, indem Sie dieses Skript anpassen.");
+  }
+  
+  // Abschluss
+  const finalSupply = await TheFroggers.totalSupply();
+  console.log(`\n🎉 Finale Supply: ${finalSupply} / ${maxSupply}`);
+  console.log(`\nAlle geminteten NFTs sollten nun auf OpenSea sichtbar sein unter:`);
+  console.log(`https://opensea.io/collection/thefroggers-v2`);
+}
+
+main().catch((error) => {
+  console.error("❌ Skript fehlgeschlagen:", error);
+  process.exitCode = 1;
+});

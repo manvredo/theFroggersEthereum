@@ -1,0 +1,44 @@
+{
+  "name": "thefroggerscontract",
+  "version": "2.0.0",
+  "description": "The Froggers NFT Collection - Lazy Minting ERC-721A NFTs on Ethereum",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.js --network ethereum",
+    "verify": "hardhat verify --network ethereum",
+    "mint": "hardhat run scripts/mint.js --network ethereum",
+    "checkTokenURI": "hardhat run scripts/checkTokenURI.js --network ethereum",
+    "setbaseuri": "hardhat run scripts/setBaseURI.js --network ethereum",
+    "test": "hardhat test"
+  },
+  "keywords": [
+    "nft",
+    "ethereum",
+    "erc721a",
+    "froggers",
+    "lazy-minting",
+    "eip712"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.0.0",
+    "hardhat": "^2.26.1"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.3.0",
+    "dotenv": "^17.2.0",
+    "erc721a": "^4.3.0",
+    "ethers": "^6.15.0"
+  },
+  "type": "commonjs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/manvredo/theFroggersContract.git"
+  },
+  "bugs": {
+    "url": "https://github.com/manvredo/theFroggersContract/issues"
+  },
+  "homepage": "https://github.com/manvredo/theFroggersContract#readme"
+}

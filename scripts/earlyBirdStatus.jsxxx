@@ -1,0 +1,56 @@
+// earlyBirdStatus.js
+const { ethers } = require("hardhat");
+
+async function main() {
+  // Contract-Adresse
+  const contractAddress = "0xd1C2E7bb9451468212c5785B2C85cD9C213566A3"; 
+  
+  // Contract instance holen
+  const TheFroggers = await ethers.getContractAt("TheFroggers", contractAddress);
+  
+  // Status abrufen
+  const earlyBirdActive = await TheFroggers.earlyBirdActive();
+  const earlyBirdSupply = await TheFroggers.earlyBirdSupply();
+  const totalSupply = await TheFroggers.totalSupply();
+  const maxSupply = await TheFroggers.maxSupply();
+  
+  // Aktuelle Preistiers abrufen
+  const tierCount = await TheFroggers.getPriceTiersCount();
+  console.log(`\n🏷️ Price Tiers (${tierCount}):`);
+  
+  for(let i = 0; i < tierCount; i++) {
+    const tier = await TheFroggers.priceTiers(i);
+    console.log(`  Tier ${i+1}: ${tier.startSupply}-${tier.endSupply}: ${ethers.formatEther(tier.price)} MATIC`);
+  }
+  
+  console.log("\n📊 Early Bird Status:");
+  console.log(`  Active: ${earlyBirdActive}`);
+  console.log(`  Early Bird Supply: ${earlyBirdSupply}`);
+  console.log(`  Total Minted: ${totalSupply}`);
+  
+  // Prozentberechnung nur durchführen, wenn totalSupply > 0
+  if (totalSupply > 0) {
+    console.log(`  Early Bird Progress: ${totalSupply} / ${earlyBirdSupply} (${(Number(totalSupply)*100/Number(earlyBirdSupply)).toFixed(2)}%)`);
+    
+    // Berechnen Sie den generierten MATIC-Betrag (Näherungswert)
+    const earlyBirdPrice = await TheFroggers.priceTiers(0).then(tier => tier.price);
+    // BigInt in String umwandeln, dann in Number für die Berechnung
+    const earlyBirdRevenue = (Number(ethers.formatEther(earlyBirdPrice)) * Number(totalSupply));
+    console.log(`\n💰 Early Bird Revenue (approx): ${earlyBirdRevenue.toFixed(4)} MATIC`);
+  } else {
+    console.log(`  Early Bird Progress: 0 / ${earlyBirdSupply} (0.00%)`);
+    console.log(`\n💰 Early Bird Revenue (approx): 0 MATIC`);
+  }
+  
+  console.log("\n🔮 Overall Progress:");
+  console.log(`  Total Minted: ${totalSupply} / ${maxSupply} (${(Number(totalSupply)*100/Number(maxSupply)).toFixed(2)}%)`);
+  
+  // Contract Bilanz
+  const balance = await ethers.provider.getBalance(contractAddress);
+  console.log(`\n💸 Contract Balance: ${ethers.formatEther(balance)} MATIC`);
+}
+
+main().catch((error) => {
+  console.error("❌ Status check failed:", error);
+  process.exitCode = 1;
+});

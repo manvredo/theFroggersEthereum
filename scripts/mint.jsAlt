@@ -1,0 +1,57 @@
+// mint.js
+const { ethers } = require("hardhat");
+
+async function main() {
+  const [signer] = await ethers.getSigners();
+  console.log("Minting with account:", signer.address);
+  
+  // Deine deployte Contract-Adresse
+  const contractAddress = "0xd1C2E7bb9451468212c5785B2C85cD9C213566A3";
+  
+  // Contract instance holen
+  const TheFroggers = await ethers.getContractAt("TheFroggers", contractAddress);
+  
+  // Contract-Status prüfen
+  const contractInfo = await TheFroggers.getContractInfo();
+  console.log("Contract Info:");
+  console.log("- Total Supply:", contractInfo._totalSupply.toString());
+  console.log("- Max Supply:", contractInfo._maxSupply.toString());
+  console.log("- Current Price:", ethers.formatEther(contractInfo._currentPrice), "MATIC");
+  console.log("- Paused:", contractInfo._paused);
+  console.log("- Early Bird Active:", contractInfo._earlyBirdActive);
+  console.log("- Early Bird Remaining:", contractInfo._earlyBirdRemaining.toString());
+  
+  // Anzahl der zu mintenden NFTs
+  const mintAmount = 1;
+  
+  // Preis für die Anzahl berechnen
+  const price = await TheFroggers.getPriceForAmount(mintAmount);
+  console.log(`Minting ${mintAmount} NFT(s) for ${ethers.formatEther(price)} MATIC...`);
+  
+  // Early Bird Phase oder Regular Mint?
+  let tx;
+  if (contractInfo._earlyBirdActive && Number(contractInfo._earlyBirdRemaining) > 0) {
+    console.log("Using Early Bird Mint...");
+    tx = await TheFroggers.earlyBirdMint(mintAmount, {value: price});
+  } else {
+    console.log("Using Regular Mint...");
+    tx = await TheFroggers.mint(mintAmount, {value: price});
+  }
+  
+  // Auf Transaktion warten
+  const receipt = await tx.wait();
+  console.log("✅ Mint successful! Transaction hash:", receipt.hash);
+  
+  // Neue Total Supply anzeigen
+  const newSupply = await TheFroggers.totalSupply();
+  console.log("New Total Supply:", newSupply.toString());
+  
+  // OpenSea Link
+  const tokenId = Number(newSupply) - 1;
+  console.log(`🧭 OpenSea: https://opensea.io/assets/matic/${contractAddress}/${tokenId}`);
+}
+
+main().catch((error) => {
+  console.error("❌ Mint failed:", error);
+  process.exitCode = 1;
+});

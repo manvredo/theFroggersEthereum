@@ -1,0 +1,46 @@
+// batchMint.js
+const { ethers } = require("hardhat");
+
+async function main() {
+  const [deployer] = await ethers.getSigners();
+  console.log("Batch minting with account:", deployer.address);
+  
+  // Contract-Adresse
+  const contractAddress = "0xd1C2E7bb9451468212c5785B2C85cD9C213566A3"; 
+  
+  // Contract instance holen
+  const TheFroggers = await ethers.getContractAt("TheFroggers", contractAddress);
+  
+  // Beispiel-Adressen für Airdrop (ersetzen Sie diese mit Ihren tatsächlichen Adressen)
+  const recipients = [
+    "0xRecipient1Address",
+    "0xRecipient2Address",
+    "0xRecipient3Address",
+    // Weitere Adressen...
+  ];
+  
+  // Anzahl der NFTs für jeden Empfänger
+  const amounts = [
+    5, // 5 NFTs für Empfänger 1
+    10, // 10 NFTs für Empfänger 2
+    2, // 2 NFTs für Empfänger 3
+    // Weitere Mengen entsprechend der Empfängerliste...
+  ];
+  
+  console.log("Batch minting NFTs to", recipients.length, "recipients...");
+  
+  // Batch minting durchführen
+  const tx = await TheFroggers.batchOwnerMint(recipients, amounts);
+  await tx.wait();
+  
+  console.log("✅ Batch mint successful!");
+  
+  // Aktuelle Supply anzeigen
+  const totalSupply = await TheFroggers.totalSupply();
+  console.log("New total supply:", totalSupply.toString());
+}
+
+main().catch((error) => {
+  console.error("❌ Batch mint failed:", error);
+  process.exitCode = 1;
+});
